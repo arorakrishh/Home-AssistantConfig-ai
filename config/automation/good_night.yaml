@@ -1,0 +1,110 @@
+######################################################################
+# @CCOSTAN - Follow Me on X
+# For more info visit https://www.vcloudinfo.com/click-here
+# Original Repo : https://github.com/CCOSTAN/Home-AssistantConfig
+# -------------------------------------------------------------------
+# Good Night Routine - bedtime shutdown and bed presence actions
+#  Powers down interior accents when the household is in bed.
+# -------------------------------------------------------------------
+######################################################################
+
+- alias: 'Good Night Trigger'
+  id: 26846f7b-bc76-43d2-99be-af552da7700f
+  trigger:
+    - platform: state
+      entity_id: input_boolean.good_night
+      to: 'on'
+      from: 'off'
+    - platform: state
+      entity_id:
+        - binary_sensor.sleepnumber_carlo_carlo_is_in_bed
+        - binary_sensor.sleepnumber_carlo_stacey_is_in_bed
+      to: 'on'
+
+  condition:
+    - condition: state
+      entity_id: sun.sun
+      state: 'below_horizon'
+    - condition: time
+      after: "15:00:00"
+      before: "04:00:00"
+    - condition: state
+      entity_id: input_boolean.guest_mode
+      state: 'off'
+
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.sleepnumber_carlo_carlo_is_in_bed
+          state: 'on'
+        - condition: state
+          entity_id: person.carlo
+          state: 'not_home'
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.sleepnumber_carlo_stacey_is_in_bed
+          state: 'on'
+        - condition: state
+          entity_id: person.stacey
+          state: 'not_home'
+
+  action:
+    - service: input_boolean.turn_off
+      entity_id: input_boolean.good_night
+    - service: homeassistant.turn_off
+      entity_id:
+        - group.outdoor_seasonal
+        - switch.kitchen_accent_2
+        - group.master_bathroom_accents
+        - switch.alarm_panel_1_motion_detection
+        - light.ikea_1 #Upstairs Hallyway switchoutlet.
+    - service: script.interior_off
+    - service: number.set_value
+      target:
+        entity_id: number.alarm_panel_1_screen_brightness
+      data:
+        value: 0
+    
+
+- alias: 'Bed Presence AMP Trigger'
+  id: 26846f7b-bc76-43d2-99be-af552d2300f
+  trigger:
+    - platform: state
+      entity_id:
+        - binary_sensor.sleepnumber_carlo_carlo_is_in_bed
+        - binary_sensor.sleepnumber_carlo_stacey_is_in_bed
+      to: 'on'
+      id: "in_bed"
+    - platform: state
+      entity_id: group.bed
+      to: 'off'
+      id: "out_of_bed"
+  action:
+    choose:
+      - alias: "SomeOne in Bed"
+        conditions:
+          - condition: trigger
+            id: in_bed
+        sequence:
+          - service: homeassistant.turn_off
+            target:
+              entity_id: switch.lr_amp
+          - service: homeassistant.turn_off
+            target:
+              entity_id: 
+                - switch.kitchen_accent_2
+                - switch.office_accent
+                - light.outdoor_bathroom
+                - group.master_bathroom_accents
+                - group.landscaping    
+                - switch.alarm_panel_1_motion_detection 
+          - service: number.set_value
+            target:
+              entity_id: number.alarm_panel_1_screen_brightness
+            data:
+              value: 0
+    default:
+      - service: homeassistant.turn_on
+        target:
+          entity_id: switch.lr_amp

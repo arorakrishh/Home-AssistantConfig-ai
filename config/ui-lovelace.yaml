@@ -1,0 +1,12 @@
+######################################################################
+# @CCOSTAN - Follow Me on X
+# For more info visit https://www.vcloudinfo.com/click-here
+# Original Repo : https://github.com/CCOSTAN/Home-AssistantConfig
+# -------------------------------------------------------------------
+# Lovelace UI - Overview dashboard (YAML mode)
+#  Main Lovelace UI entrypoint (defined as a YAML dashboard in `configuration.yaml`).
+# -------------------------------------------------------------------
+# Notes: Delegates to `/config/dashboards/overview/dashboard.yaml`.
+######################################################################
+
+!include /config/dashboards/overview/dashboard.yaml
